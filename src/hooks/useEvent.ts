@@ -1,13 +1,12 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { fetchEvents } from '@/lib/api';
-import type { EventFilters } from '@/lib/filterEvents';
+import { fetchEvent } from '@/lib/api';
 
-export function useEvents(filters: EventFilters = {}) {
+export function useEvent(id: string) {
   return useQuery({
-    queryKey: ['events', filters],
-    queryFn: () => fetchEvents(filters),
+    queryKey: ['event', id],
+    queryFn: () => fetchEvent(id),
     retry: false,
   });
 }

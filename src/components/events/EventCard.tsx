@@ -4,7 +4,7 @@ import { formatEventDate, formatFromPrice, formatVenue } from '@/lib/format';
 import { getLowestPrice, isSoldOut } from '@/lib/filterEvents';
 import type { Event } from '@/types';
 
-export function EventCard({ event }: { event: Event }) {
+export function EventCard({ event, preloadImage = false }: { event: Event; preloadImage?: boolean }) {
   const soldOut = isSoldOut(event);
 
   return (
@@ -14,6 +14,7 @@ export function EventCard({ event }: { event: Event }) {
           src={event.image}
           alt={`${event.title} at ${event.venue}`}
           fill
+          preload={preloadImage}
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover transition duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />

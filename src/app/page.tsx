@@ -53,9 +53,9 @@ export default function EventsPage() {
 
       {data && data.length > 0 && (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {data.map((event) => (
+          {data.map((event, index) => (
             <li key={event.id} className="relative">
-              <EventCard event={event} />
+              <EventCard event={event} preloadImage={index < 3} />
             </li>
           ))}
         </ul>

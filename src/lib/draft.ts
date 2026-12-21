@@ -13,10 +13,26 @@ export function saveDraft(draft: CheckoutDraft): void {
   }
 }
 
-export function readDraft(): CheckoutDraft | null {
+export function readRawDraft(): string | null {
   try {
-    const raw = window.sessionStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as CheckoutDraft) : null;
+    return window.sessionStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** On the server there is no storage, so the draft is "not loaded yet". */
+export function getServerDraft(): string | null | undefined {
+  return undefined;
+}
+
+export function subscribeToDraft(): () => void {
+  return () => undefined;
+}
+
+export function parseDraft(raw: string): CheckoutDraft | null {
+  try {
+    return JSON.parse(raw) as CheckoutDraft;
   } catch {
     return null;
   }

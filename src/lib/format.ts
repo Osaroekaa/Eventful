@@ -16,6 +16,11 @@ export function formatFromPrice(lowestPrice: number): string {
   return lowestPrice === 0 ? 'Free' : `From ${formatNaira(lowestPrice)}`;
 }
 
+/** Venue plus city, without repeating the city when the venue already ends with it. */
+export function formatVenue(venue: string, city: string): string {
+  return venue.toLowerCase().endsWith(city.toLowerCase()) ? venue : `${venue}, ${city}`;
+}
+
 /** e.g. "Sat, 14 Feb 2027 · 6:00 PM" */
 export function formatEventDate(iso: string): string {
   const date = new Date(iso);

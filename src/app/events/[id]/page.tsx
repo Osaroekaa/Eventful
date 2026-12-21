@@ -54,6 +54,12 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-6 pb-28">
+      <Link
+        href="/"
+        className="inline-flex h-11 items-center gap-1 self-start rounded-lg border border-blue-700 bg-white px-4 font-medium text-blue-700 transition-colors hover:bg-blue-50 0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+      >
+        <span aria-hidden="true"></span> Back
+      </Link>
       <EventHeader event={event} />
       <TicketSelector
         event={event}

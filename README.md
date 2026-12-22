@@ -164,7 +164,7 @@ Performance is held down mainly by the required 500 to 1000 ms mock API delay, b
 
 ## What I did not finish
 
-Stretch goals not done: <!-- List them honestly, e.g. shareable filters in the URL, dark mode, saved events, add to calendar, QR code, pagination, a Playwright test. If the Vitest tests pass, say "Unit tests for the helpers are done; there is no component test." -->
+Shareable filters in the URL, dark mode, saved events, add to calendar, QR code, pagination, a Playwright test.
 
 ## What I would improve with more time
 
@@ -173,9 +173,7 @@ Stretch goals not done: <!-- List them honestly, e.g. shareable filters in the U
 - Render the first page of events on the server to improve load time.
 - Keep the buyer's typed details across a refresh during checkout.
 
-## Known bugs
 
-<!-- Write what you have found. Only write "None that I know of" after testing the live site on your phone. -->
 
 ## Time and AI use
 
@@ -200,3 +198,4 @@ All images are in `public/images/`.
 - `calabar-gospel-night.jpg`: <!-- ... -->
 - `lagos-comedy-clash.jpg`: <!-- ... -->
 
+It was quite defficult to get the images to use as flyer, so i generted some of the with Gimini Ai.

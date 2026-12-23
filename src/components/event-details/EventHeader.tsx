@@ -2,9 +2,11 @@ import Image from 'next/image';
 import { formatEventDate, formatVenue } from '@/lib/format';
 import type { Event } from '@/types';
 
+// Display the event image, category, schedule, venue, organiser, and description.
 export function EventHeader({ event }: { event: Event }) {
   return (
     <header>
+      {/* Use the event's local image and provide descriptive alternative text. */}
       <div className="relative aspect-video overflow-hidden rounded-xl bg-slate-100">
         <Image
           src={event.image}

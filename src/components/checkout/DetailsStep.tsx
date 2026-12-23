@@ -8,12 +8,15 @@ import type { BuyerDetails } from '@/types';
 
 const FIELD_ORDER = ['firstName', 'surname', 'email', 'phone'] as const;
 
+// The parent supplies previously entered buyer details and receives the validated details.
 type Props = {
   initial: BuyerDetails | null;
   onSubmit: (buyer: BuyerDetails) => void;
 };
 
+// Collect and validate the buyer's name, email, and Nigerian phone number.
 export function DetailsStep({ initial, onSubmit }: Props) {
+  // Fill the form from saved details when available; split the full name for editing.
   const [values, setValues] = useState<BuyerInput>(() => {
     const [firstName = '', ...surnameParts] = (initial?.name ?? '').trim().split(/\s+/);
     return {
@@ -29,9 +32,11 @@ export function DetailsStep({ initial, onSubmit }: Props) {
   const emailRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
 
+  // Change one field while preserving the other form values.
   const update = (key: keyof BuyerInput) => (value: string) =>
     setValues((prev) => ({ ...prev, [key]: value }));
 
+  // Stop the normal browser submit, show validation errors, then send clean buyer data upward.
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -55,6 +60,7 @@ export function DetailsStep({ initial, onSubmit }: Props) {
     });
   };
 
+  // Render the editable contact fields and their validation feedback.
   return (
     <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
       <Field id="firstName" label="First name" type="text" inputMode="text" placeholder="John" value={values.firstName} onChange={update('firstName')} error={errors.firstName} autoComplete="given-name" inputRef={firstNameRef} />

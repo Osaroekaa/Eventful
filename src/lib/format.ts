@@ -1,5 +1,6 @@
 const TIME_ZONE = 'Africa/Lagos';
 
+// Show prices as whole Nigerian naira with the correct currency symbol.
 export function formatNaira(amount: number): string {
   return new Intl.NumberFormat('en-NG', {
     style: 'currency',
@@ -8,10 +9,12 @@ export function formatNaira(amount: number): string {
   }).format(amount);
 }
 
+// Display a zero-priced ticket as "Free" instead of a currency amount.
 export function formatPrice(amount: number): string {
   return amount === 0 ? 'Free' : formatNaira(amount);
 }
 
+// Label the cheapest ticket as either free or "From" its price.
 export function formatFromPrice(lowestPrice: number): string {
   return lowestPrice === 0 ? 'Free' : `From ${formatNaira(lowestPrice)}`;
 }
@@ -25,6 +28,7 @@ export function formatVenue(venue: string, city: string): string {
 export function formatEventDate(iso: string): string {
   const date = new Date(iso);
 
+  // Format the calendar date and clock time separately to control their display order.
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: TIME_ZONE,
     weekday: 'short',
@@ -36,6 +40,7 @@ export function formatEventDate(iso: string): string {
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((p) => p.type === type)?.value ?? '';
 
+  // Always show event times in Lagos time, regardless of the viewer's device timezone.
   const time = new Intl.DateTimeFormat('en-US', {
     timeZone: TIME_ZONE,
     hour: 'numeric',

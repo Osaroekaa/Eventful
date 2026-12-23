@@ -1,3 +1,4 @@
+// Reserve the event-card layout while the event list is still loading.
 export function EventSkeleton() {
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white" aria-hidden="true">

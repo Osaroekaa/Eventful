@@ -2,77 +2,127 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { DetailsStep } from '@/components/checkout/DetailsStep';
-import { OrderSummary, type SummaryLine } from '@/components/checkout/OrderSummary';
 import { PaymentStep } from '@/components/checkout/PaymentStep';
 import { ReviewStep } from '@/components/checkout/ReviewStep';
 import { StepIndicator } from '@/components/checkout/StepIndicator';
+import { StateMessage } from '@/components/events/StateMessage';
+import { useAuth } from '@/hooks/useAuth';
 import { useEvent } from '@/hooks/useEvent';
 import { useOrders } from '@/hooks/useOrders';
-import { ApiError } from '@/lib/api';
 import { getMaxQuantity, getRemaining } from '@/lib/availability';
-import { clearDraft, getServerDraft, parseDraft, readRawDraft, subscribeToDraft, type CheckoutDraft } from '@/lib/draft';
+import {
+  clearDraft,
+  getServerDraft,
+  parseDraft,
+  readRawDraft,
+  saveBuyerToDraft,
+  subscribeToDraft,
+} from '@/lib/draft';
 import { createReference } from '@/lib/order';
 import { calculateTotals } from '@/lib/pricing';
-import type { BuyerDetails, OrderLine } from '@/types';
+import type { BuyerDetails, Order } from '@/types';
 
-type CheckoutStep = 'details' | 'review' | 'payment';
+const HEADINGS = { 1: 'Your details', 2: 'Review your order', 3: 'Payment' } as const;
 
-function isCheckoutDraft(draft: CheckoutDraft | null): draft is CheckoutDraft {
-  return Boolean(
-    draft &&
-      typeof draft.eventId === 'string' &&
-      draft.eventId.length > 0 &&
-      draft.quantities &&
-      typeof draft.quantities === 'object' &&
-      !Array.isArray(draft.quantities) &&
-      Object.values(draft.quantities).every((quantity) => Number.isSafeInteger(quantity) && quantity >= 0),
+// Give visitors a safe way back to events when there is no usable checkout draft.
+function EmptyCart() {
+  return (
+    <main className="mx-auto max-w-lg px-4 py-16 text-center">
+      <h1 className="text-xl font-bold">Your cart is empty</h1>
+      <p className="mt-2 text-slate-600">Choose an event and some tickets to get started.</p>
+      <Link href="/" className="mt-6 inline-block rounded-lg bg-orange-700 px-6 py-3 font-bold text-white">
+        Browse events
+      </Link>
+    </main>
   );
 }
 
+// Manage the checkout steps, confirm stock, and save a completed order to this browser.
 export default function CheckoutPage() {
   const router = useRouter();
-  const rawDraft = useSyncExternalStore(subscribeToDraft, readRawDraft, getServerDraft);
-  const draft = useMemo(() => {
-    if (rawDraft === undefined || rawDraft === null) return null;
-    return parseDraft(rawDraft);
-  }, [rawDraft]);
-  const validDraft = isCheckoutDraft(draft) ? draft : null;
-  const { data: event, isPending, isError, error, refetch } = useEvent(validDraft?.eventId);
-  const { orders, ready, addOrder } = useOrders();
-  const [step, setStep] = useState<CheckoutStep>('details');
+  // Read the saved ticket selection from session storage and convert it into a typed draft.
+  const raw = useSyncExternalStore<string | null | undefined>(subscribeToDraft, readRawDraft, getServerDraft);
+  const draft = useMemo(() => (raw ? parseDraft(raw) : null), [raw]);
+  const { data: event, isPending, isError, error, refetch } = useEvent(draft?.eventId);
+  const { orders, addOrder } = useOrders();
+  const { user } = useAuth();
+
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [buyer, setBuyer] = useState<BuyerDetails | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const placed = useRef(false);
 
-  const lines = useMemo<OrderLine[]>(() => {
-    if (!event || !validDraft) return [];
+  // Move keyboard focus to the new heading each time checkout advances to another step.
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, [step]);
 
-    return event.tickets.flatMap((ticket) => {
-      const quantity = validDraft.quantities[ticket.id];
-      if (!Number.isSafeInteger(quantity) || quantity <= 0) return [];
+  // Rebuild ticket lines from the draft and cap quantities to the stock still available.
+  const lines = useMemo(() => {
+    if (!event || !draft) return [];
+    return event.tickets
+      .map((ticket) => ({
+        ticketId: ticket.id,
+        name: ticket.name,
+        unitPrice: ticket.price,
+        quantity: Math.min(
+          draft.quantities[ticket.id] ?? 0,
+          getMaxQuantity(getRemaining(event.id, ticket, orders)),
+        ),
+      }))
+      .filter((line) => line.quantity > 0);
+  }, [event, draft, orders]);
 
-      return [{ ticketId: ticket.id, name: ticket.name, unitPrice: ticket.price, quantity }];
-    });
-  }, [event, validDraft]);
-  const summaryLines = useMemo<SummaryLine[]>(
-    () => lines.map(({ name, unitPrice, quantity }) => ({ name, unitPrice, quantity })),
-    [lines],
-  );
+  // Wait for browser storage and event data before deciding whether checkout can continue.
+  if (raw === undefined || (draft && isPending)) {
+    return <main className="mx-auto max-w-lg px-4 py-6" aria-busy="true"><div className="h-64 animate-pulse rounded-xl bg-slate-200" /></main>;
+  }
+
+  if (!draft) return <EmptyCart />;
+
+  // Show a retry action when the event request fails.
+  if (isError) {
+    return (
+      <main className="mx-auto max-w-lg px-4 py-6">
+        <StateMessage title="We could not load your order" message={error.message} actionLabel="Try again" onAction={() => refetch()} />
+      </main>
+    );
+  }
+
+  if (!event) return <EmptyCart />;
+  if (lines.length === 0) return <EmptyCart />;
+
+  // Calculate the totals once and skip the payment screen for free orders.
   const totals = calculateTotals(lines);
-  const unavailable = Boolean(
-    event &&
-      ready &&
-      lines.some((line) => {
-        const ticket = event.tickets.find((item) => item.id === line.ticketId);
-        return !ticket || line.quantity > getMaxQuantity(getRemaining(event.id, ticket, orders));
-      }),
-  );
+  const isFree = totals.total === 0;
+  const totalSteps = isFree ? 2 : 3;
 
+  // Save buyer details and require an account before allowing the order to be placed.
+  const handleDetails = (details: BuyerDetails) => {
+    setBuyer(details);
+    if (!user) {
+      // Keep what they typed, then send them to sign up and bring them back here.
+      saveBuyerToDraft(details);
+      router.push('/signup?next=/checkout');
+      return;
+    }
+    setStep(2);
+  };
+
+  // Create and store a single order, then navigate to its confirmation page.
   const placeOrder = () => {
-    if (!event || !buyer) return;
+    if (!buyer || placed.current) return;
+    if (!user) {
+      router.push('/login?next=/checkout');
+      return;
+    }
+    placed.current = true;
 
-    const order = {
+    const order: Order = {
       reference: createReference(),
+      userId: user.id,
       eventId: event.id,
       eventTitle: event.title,
       eventStartsAt: event.startsAt,
@@ -89,97 +139,37 @@ export default function CheckoutPage() {
     router.push(`/orders/${order.reference}`);
   };
 
-  if (rawDraft === undefined || (validDraft && (!ready || isPending))) {
-    return <main className="mx-auto max-w-lg px-4 py-6" aria-busy="true"><div className="h-64 animate-pulse rounded-xl bg-slate-200" /></main>;
-  }
-
-  if (!validDraft) {
-    return (
-      <main className="mx-auto max-w-lg px-4 py-12 text-center">
-        <h1 className="text-xl font-bold">No tickets to check out</h1>
-        <p className="mt-2 text-slate-600">Choose tickets for an event before continuing.</p>
-        <Link href="/" className="mt-6 inline-block rounded-lg bg-orange-700 px-6 py-3 font-bold text-white">Browse events</Link>
-      </main>
-    );
-  }
-
-  if (isError) {
-    const notFound = error instanceof ApiError && error.status === 404;
-
-    return (
-      <main className="mx-auto max-w-lg px-4 py-12 text-center">
-        <h1 className="text-xl font-bold">{notFound ? 'Event not found' : 'We could not load this event'}</h1>
-        <p className="mt-2 text-slate-600">{notFound ? 'This event may have been removed, or the link is wrong.' : error.message}</p>
-        {!notFound && <button type="button" onClick={() => refetch()} className="mt-6 rounded-lg bg-orange-700 px-6 py-3 font-bold text-white">Try again</button>}
-        {notFound && <Link href="/" className="mt-6 inline-block rounded-lg bg-orange-700 px-6 py-3 font-bold text-white">Browse events</Link>}
-      </main>
-    );
-  }
-
-  if (!event) return null;
-
-  if (unavailable || lines.length === 0) {
-    return (
-      <main className="mx-auto max-w-lg px-4 py-12 text-center">
-        <h1 className="text-xl font-bold">{unavailable ? 'Some tickets are no longer available' : 'No tickets selected'}</h1>
-        <p className="mt-2 text-slate-600">Return to the event to choose available tickets.</p>
-        <Link href={`/events/${event.id}`} className="mt-6 inline-block rounded-lg bg-orange-700 px-6 py-3 font-bold text-white">Choose tickets</Link>
-      </main>
-    );
-  }
+  // Prefer details entered in this visit, then the saved draft, then the signed-in profile.
+  const detailsStart =
+    buyer ?? draft.buyer ?? (user ? { name: user.name, email: user.email, phone: '' } : null);
 
   return (
     <main className="mx-auto flex max-w-lg flex-col gap-5 px-4 py-6">
-      <div className="flex items-center justify-between gap-3">
-        <Link
-          href={`/events/${event.id}`}
-          className="inline-flex h-11 items-center gap-2 self-start rounded-lg border border-blue-700 bg-white px-4 font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-        >
-          <span aria-hidden="true"></span> Back
-        </Link>
-        {step === 'review' && (
-          <Link
-            href={`/events/${event.id}`}
-            className="inline-flex h-10 items-center rounded-lg border border-blue-700 bg-white px-3 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-          >
-            Change tickets
-          </Link>
-        )}
-      </div>
-      <div>
-        <h1 className="text-2xl font-bold">Checkout</h1>
-        <StepIndicator step={step === 'details' ? 1 : step === 'review' ? 2 : 3} total={3} />
-      </div>
-      {step === 'details' && (
-        <>
-          <OrderSummary
-            title={event.title}
-            startsAt={event.startsAt}
-            venue={event.venue}
-            city={event.city}
-            lines={summaryLines}
-            {...totals}
-          />
-          <DetailsStep initial={buyer} onSubmit={(details) => { setBuyer(details); setStep('review'); }} />
-        </>
-      )}
-      {step === 'review' && buyer && (
+      {/* Show progress and the current step's heading. */}
+      <StepIndicator step={step} total={totalSteps} />
+      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none">{HEADINGS[step]}</h1>
+
+      {/* Step one collects the buyer's contact details. */}
+      {step === 1 && <DetailsStep initial={detailsStart} onSubmit={handleDetails} />}
+
+      {/* Step two lets the buyer confirm the order before placing or paying for it. */}
+      {step === 2 && buyer && (
         <ReviewStep
           title={event.title}
           startsAt={event.startsAt}
           venue={event.venue}
           city={event.city}
-          lines={summaryLines}
+          lines={lines}
           {...totals}
           buyer={buyer}
-          isFree={totals.total === 0}
-          onBack={() => setStep('details')}
-          onContinue={() => totals.total === 0 ? placeOrder() : setStep('payment')}
+          isFree={isFree}
+          onBack={() => setStep(1)}
+          onContinue={isFree ? placeOrder : () => setStep(3)}
         />
       )}
-      {step === 'payment' && (
-        <PaymentStep total={totals.total} onPaid={placeOrder} onBack={() => setStep('review')} />
-      )}
+
+      {/* Step three simulates payment for paid orders only. */}
+      {step === 3 && <PaymentStep total={totals.total} onPaid={placeOrder} onBack={() => setStep(2)} />}
     </main>
   );
 }

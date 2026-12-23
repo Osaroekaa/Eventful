@@ -1,3 +1,4 @@
+// Describes one ticket option for an event, including its price and starting stock.
 export type TicketType = {
   id: string;
   name: string;
@@ -5,6 +6,7 @@ export type TicketType = {
   remaining: number;
 };
 
+// Holds all information needed to display an event and sell its ticket types.
 export type Event = {
   id: string;
   title: string;
@@ -18,12 +20,14 @@ export type Event = {
   tickets: TicketType[];
 };
 
+// Contact information supplied by the person placing an order.
 export type BuyerDetails = {
   name: string;
   email: string;
   phone: string; // stored in one format, e.g. +2348031234567
 };
 
+// One ticket type and quantity included in an order.
 export type OrderLine = {
   ticketId: string;
   name: string;
@@ -31,8 +35,10 @@ export type OrderLine = {
   quantity: number;
 };
 
+// A completed purchase, including buyer, event, tickets, price totals, and account owner.
 export type Order = {
   reference: string;
+  userId: string;
   eventId: string;
   eventTitle: string;
   eventStartsAt: string;
@@ -46,4 +52,5 @@ export type Order = {
   createdAt: string; // ISO
 };
 
+// The supported choices for sorting the event list.
 export type SortOption = 'date' | 'price';

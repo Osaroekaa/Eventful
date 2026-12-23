@@ -173,11 +173,19 @@ Shareable filters in the URL, dark mode, saved events, add to calendar, QR code,
 - Render the first page of events on the server to improve load time.
 - Keep the buyer's typed details across a refresh during checkout.
 
+## Known bug
 
+Ticket orders are stored in the browser's local storage rather than being tied to accounts or users. Orders made in the same browser all appear together on My tickets, even if they were made by different buyers or in separate checkout sessions. This follows the brief ("every order placed in this browser"); with a backend, orders would belong to a signed-in user.
+
+## How I fixed bug
+
+I added a `userId` to each order and set it to the ID of the signed-in user when the order is created. The app still saves orders in the browser, but now it filters them by the current user before showing them on **My Tickets**, in the header’s ticket count, and on the order confirmation page. Ticket availability still considers all orders in the browser so that purchases by one account reduce the remaining stock for everyone using that browser.
+
+This fixes orders from different signed-in accounts appearing together on **My Tickets**. Accounts and orders are still stored locally in the browser, though, so they do not sync across devices or browsers.
 
 ## Time and AI use
 
-About <!-- N --> hours over <!-- N --> days.
+I spent about 20 hours with 5 days.
 
 I used AI tools while building this: Claude (in chat) to plan the structure, draft and explain code, and help fix errors, and GitHub Copilot in VS Code for some edits. I reviewed, changed and tested the code, and I can explain how it works.
 

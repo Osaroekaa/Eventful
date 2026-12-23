@@ -19,6 +19,7 @@ function shouldFail(): boolean {
   );
 }
 
+// Send an API request, convert non-success responses into a useful error, and decode successful JSON.
 async function request<T>(path: string, params: URLSearchParams): Promise<T> {
   if (shouldFail()) params.set('fail', '1');
 
@@ -33,6 +34,7 @@ async function request<T>(path: string, params: URLSearchParams): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+// Turn the search form's filters into query parameters for the event-list endpoint.
 export function fetchEvents(filters: EventFilters = {}): Promise<Event[]> {
   const params = new URLSearchParams();
   if (filters.q) params.set('q', filters.q);
@@ -43,6 +45,7 @@ export function fetchEvents(filters: EventFilters = {}): Promise<Event[]> {
   return request<Event[]>('/api/events', params);
 }
 
+// Request one event by ID, escaping the ID so it is safe to place in the URL.
 export function fetchEvent(id: string): Promise<Event> {
   return request<Event>(`/api/events/${encodeURIComponent(id)}`, new URLSearchParams());
 }

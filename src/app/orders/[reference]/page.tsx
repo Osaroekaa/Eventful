@@ -4,15 +4,31 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { use } from 'react';
 import { OrderSummary } from '@/components/checkout/OrderSummary';
+import { useAuth } from '@/hooks/useAuth';
 import { useOrders } from '@/hooks/useOrders';
 import { formatNaira } from '@/lib/format';
 
+// Find an order for the signed-in user and show its confirmation and price breakdown.
 export default function ConfirmationPage({ params }: { params: Promise<{ reference: string }> }) {
   const { reference } = use(params);
   const { ready, getOrder } = useOrders();
+  const { user } = useAuth();
 
+  // Wait until browser storage has loaded so a saved order is not mistaken for a missing one.
   if (!ready) {
     return <main className="mx-auto max-w-lg px-4 py-6" aria-busy="true"><div className="h-64 animate-pulse rounded-xl bg-slate-200" /></main>;
+  }
+
+  // Require the account that owns the order before displaying buyer and ticket details.
+  if (!user) {
+    return (
+      <main className="mx-auto max-w-lg px-4 py-16 text-center">
+        <h1 className="text-xl font-bold">Log in to view this order</h1>
+        <Link href={`/login?next=/orders/${reference}`} className="mt-6 inline-block rounded-lg bg-orange-700 px-6 py-3 font-bold text-white">
+          Log in
+        </Link>
+      </main>
+    );
   }
 
   const order = getOrder(reference);
@@ -20,14 +36,16 @@ export default function ConfirmationPage({ params }: { params: Promise<{ referen
 
   return (
     <main className="mx-auto flex max-w-lg flex-col gap-5 px-4 py-6">
+      {/* Show the reference the buyer can present at the event entrance. */}
       <div className="text-center">
         <h1 className="text-2xl font-bold">You are going!</h1>
         <p className="mt-1 text-slate-600">Show this reference at the gate.</p>
       </div>
       <div className="rounded-xl border-2 border-dashed border-[#14213D] bg-white p-4 text-center">
         <p className="text-xs text-slate-600">Order reference</p>
-        <p className="text-3xl font-extrabold tracking-widest">{order.reference}</p>
+        <p className="text-2xl font-extrabold tracking-widest sm:text-3xl">{order.reference}</p>
       </div>
+      {/* Repeat the confirmed event and price details, then link to the saved ticket list. */}
       <OrderSummary
         title={order.eventTitle}
         startsAt={order.eventStartsAt}

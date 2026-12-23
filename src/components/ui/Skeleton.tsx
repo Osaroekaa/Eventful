@@ -1,3 +1,4 @@
+// Show the placeholder event-card layout while event data is loading.
 export function EventSkeleton() {
   return (
     <div className="flex flex-col rounded-2xl bg-white p-3 ring-1 ring-slate-200" aria-hidden="true">

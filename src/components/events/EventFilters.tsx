@@ -12,9 +12,11 @@ const field =
 const inputField = `${field} px-3`;
 const dropdownField = `${field} p-2`;
 
+// Collect the search term, category, city, and sorting choice for the event list.
 export function EventFilters({ filters, onChange, onClear }: Props) {
   return (
     <form role="search" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(e) => e.preventDefault()}>
+      {/* Search event titles as the visitor types. */}
       <div className="sm:col-span-2 lg:col-span-4">
         <label htmlFor="q" className="mb-1 block text-sm font-medium">Search events</label>
         <input
@@ -26,6 +28,7 @@ export function EventFilters({ filters, onChange, onClear }: Props) {
           className={inputField}
         />
       </div>
+      {/* Restrict results by known categories and cities, or leave either filter open. */}
       <div>
         <label htmlFor="category" className="mb-1 block text-sm font-medium">Category</label>
         <select id="category" value={filters.category ?? ''} onChange={(e) => onChange({ ...filters, category: e.target.value })} className={`${dropdownField} event-filter-select`}>
@@ -47,6 +50,7 @@ export function EventFilters({ filters, onChange, onClear }: Props) {
           <option value="price">Lowest price</option>
         </select>
       </div>
+      {/* Reset every search option to its initial value. */}
       <div className="flex items-end">
         <button type="button" onClick={onClear} className="h-12 w-full rounded-lg border border-slate-400 font-medium text-[#14213D] hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-700">
           Clear filters

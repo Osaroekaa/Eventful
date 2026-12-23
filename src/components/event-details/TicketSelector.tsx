@@ -9,6 +9,7 @@ type Props = {
   onChange: (ticketId: string, quantity: number) => void;
 };
 
+// Render one ticket row per ticket type and pass along its current stock and selected amount.
 export function TicketSelector({ event, orders, quantities, onChange }: Props) {
   return (
     <section aria-labelledby="tickets-heading">

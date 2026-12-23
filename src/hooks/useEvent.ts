@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchEvent } from '@/lib/api';
 
+// Load one event by its ID and skip the request until an ID is available.
 export function useEvent(id: string | undefined) {
   return useQuery({
     queryKey: ['event', id],

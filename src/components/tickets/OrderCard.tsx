@@ -2,7 +2,9 @@ import Link from 'next/link';
 import { formatEventDate, formatPrice, formatVenue } from '@/lib/format';
 import type { Order } from '@/types';
 
+// Summarise one purchased order and link the whole card to its confirmation.
 export function OrderCard({ order }: { order: Order }) {
+  // Count ticket quantities across all ticket types in this order.
   const count = order.lines.reduce((sum, line) => sum + line.quantity, 0);
 
   return (

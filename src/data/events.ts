@@ -1,6 +1,7 @@
 import type { Event } from '@/types';
 
 export const events: Event[] = [
+  // Sample event in Calabar with regular tickets available and VIP tickets sold out.
   {
     id: 'calabar-comedy-night',
     title: 'Calabar Comedy Night',
@@ -17,6 +18,7 @@ export const events: Event[] = [
       { id: 'vip', name: 'VIP', price: 20000, remaining: 0 },
     ],
   },
+  // Sample Lagos music event with regular, VIP, and VVIP ticket tiers.
   {
     id: 'lagos-afrobeats-live',
     title: 'Lagos Afrobeats Live',
@@ -34,6 +36,7 @@ export const events: Event[] = [
       { id: 'vvip', name: 'VVIP', price: 150000, remaining: 10 },
     ],
   },
+  // Sample Abuja technology event with standard and student ticket options.
   {
     id: 'abuja-tech-summit',
     title: 'Abuja Tech Summit',
@@ -50,6 +53,7 @@ export const events: Event[] = [
       { id: 'student', name: 'Student', price: 3000, remaining: 80 },
     ],
   },
+  // Sample free-entry outdoor concert in Calabar.
   {
     id: 'calabar-waterfront-concert',
     title: 'Calabar Waterfront Open-Air Concert',
@@ -63,6 +67,7 @@ export const events: Event[] = [
       'A free open-air concert by the river with local bands, dancers and food stalls.',
     tickets: [{ id: 'free', name: 'Free entry', price: 0, remaining: 500 }],
   },
+  // Sample business networking and startup event in Lagos.
   {
     id: 'lagos-startup-pitch-night',
     title: 'Lagos Startup Pitch Night',
@@ -76,6 +81,7 @@ export const events: Event[] = [
       'Ten early-stage startups pitch to investors, followed by networking.',
     tickets: [{ id: 'regular', name: 'Regular', price: 7500, remaining: 150 }],
   },
+  // Sample Abuja comedy event whose ticket tiers are both sold out.
   {
     id: 'abuja-stand-up-special',
     title: 'Abuja Stand-Up Special',
@@ -92,6 +98,7 @@ export const events: Event[] = [
       { id: 'vip', name: 'VIP', price: 25000, remaining: 0 },
     ],
   },
+  // Sample food festival in Calabar with one ticket type.
   {
     id: 'calabar-food-festival',
     title: 'Calabar Food Festival',
@@ -105,6 +112,7 @@ export const events: Event[] = [
       'Efik and Ibibio dishes, street food and live cooking from over forty vendors.',
     tickets: [{ id: 'regular', name: 'Regular', price: 3000, remaining: 400 }],
   },
+  // Sample art exhibition in Lagos with regular, preview, and collector tickets.
   {
     id: 'lagos-art-expo',
     title: 'Lagos Art Expo',
@@ -122,6 +130,7 @@ export const events: Event[] = [
       { id: 'collector', name: 'Collector', price: 45000, remaining: 8 },
     ],
   },
+  // Sample founder networking breakfast in Abuja.
   {
     id: 'abuja-founders-breakfast',
     title: 'Abuja Founders Breakfast',
@@ -135,6 +144,7 @@ export const events: Event[] = [
       'A morning of talks and breakfast for founders and operators building in Abuja.',
     tickets: [{ id: 'regular', name: 'Regular', price: 12000, remaining: 60 }],
   },
+  // Sample developer conference in Lagos with an optional workshop pass.
   {
     id: 'lagos-devfest',
     title: 'Lagos DevFest',
@@ -151,6 +161,7 @@ export const events: Event[] = [
       { id: 'workshop', name: 'Workshop pass', price: 15000, remaining: 60 },
     ],
   },
+  // Sample gospel music event in Calabar.
   {
     id: 'calabar-gospel-night',
     title: 'Calabar Gospel Night',
@@ -167,6 +178,7 @@ export const events: Event[] = [
       { id: 'vip', name: 'VIP', price: 10000, remaining: 50 },
     ],
   },
+  // Sample comedy event in Lagos with regular, VIP, and group-table tickets.
   {
     id: 'lagos-comedy-clash',
     title: 'Lagos Comedy Clash',
@@ -184,6 +196,7 @@ export const events: Event[] = [
       { id: 'table', name: 'Table for 4', price: 120000, remaining: 5 },
     ],
   },
+  // Past event kept in the data to demonstrate that finished events are filtered out.
   {
     id: 'calabar-christmas-warmup-2026',
     title: 'Calabar Christmas Warm-Up',

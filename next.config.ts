@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
-  reactCompiler: true,
+  reactCompiler: false,
   turbopack: {
     rules: {
       "*.css": {

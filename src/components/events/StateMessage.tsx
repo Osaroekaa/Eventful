@@ -5,6 +5,7 @@ type Props = {
   onAction: () => void;
 };
 
+// Reuse the same accessible message layout for empty states and recoverable errors.
 export function StateMessage({ title, message, actionLabel, onAction }: Props) {
   return (
     <div role="status" className="mx-auto flex max-w-sm flex-col items-center gap-2 py-16 text-center">

@@ -14,11 +14,13 @@ type Props = {
   inputRef?: Ref<HTMLInputElement>;
 };
 
+// Render a labelled text field with optional prefix, accessible errors, and a forwarded input ref.
 export function Field({ id, label, value, onChange, error, type = 'text', autoComplete, inputMode, placeholder, prefix, inputRef }: Props) {
   const errorId = `${id}-error`;
 
   return (
     <div>
+      {/* Associate the visible label and any error message with the input below. */}
       <label htmlFor={id} className="mb-1 block text-sm font-medium">{label}</label>
       <div className="relative">
         {prefix && <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-base text-[#14213D]">{prefix}</span>}

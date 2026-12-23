@@ -10,6 +10,7 @@ type Props = {
   onChange: (quantity: number) => void;
 };
 
+// Show one ticket type, its remaining stock, and either a sold-out label or quantity controls.
 export function TicketRow({ ticket, remaining, quantity, onChange }: Props) {
   const soldOut = remaining === 0;
 

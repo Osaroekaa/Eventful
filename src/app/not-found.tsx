@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+// Show a friendly fallback when a route or record does not exist.
 export default function NotFound() {
   return (
     <main className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center">

@@ -4,11 +4,13 @@ import { formatEventDate, formatFromPrice, formatVenue } from '@/lib/format';
 import { getLowestPrice, isSoldOut } from '@/lib/filterEvents';
 import type { Event } from '@/types';
 
+// Show one event in the browse grid, including its time, location, price, and availability.
 export function EventCard({ event, preloadImage = false }: { event: Event; preloadImage?: boolean }) {
   const soldOut = isSoldOut(event);
 
   return (
     <article className="group relative flex flex-col rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md focus-within:ring-2 focus-within:ring-orange-700">
+      {/* Display the artwork and quick labels that help identify the event. */}
       <div className="relative aspect-4/3 overflow-hidden rounded-xl bg-slate-100">
         <Image
           src={event.image}
@@ -28,6 +30,7 @@ export function EventCard({ event, preloadImage = false }: { event: Event; prelo
         )}
       </div>
 
+      {/* Make the event title a link and show its schedule, venue, and starting price. */}
       <div className="flex flex-1 flex-col gap-1 px-1 pb-1 pt-3">
         <h2 className="text-lg font-bold leading-snug text-[#14213D]">
           <Link href={`/events/${event.id}`} className="outline-none after:absolute after:inset-0 after:rounded-2xl">

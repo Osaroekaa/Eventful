@@ -4,11 +4,13 @@ import { simulateLatency } from '@/lib/delay';
 import { filterEvents } from '@/lib/filterEvents';
 import type { SortOption } from '@/types';
 
+// Return matching upcoming events for the search filters supplied in the URL.
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
 
   await simulateLatency();
 
+  // The fail query option lets the interface's error state be tested in the demo.
   if (searchParams.get('fail') === '1') {
     return NextResponse.json(
       { error: 'Something went wrong while loading events.' },
@@ -25,5 +27,6 @@ export async function GET(request: Request) {
     sort,
   });
 
+  // Send the filtered event records to the browser as JSON.
   return NextResponse.json(result);
 }

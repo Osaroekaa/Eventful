@@ -1,3 +1,4 @@
+// Show the buyer which checkout step they are on and how many steps remain.
 export function StepIndicator({ step, total }: { step: number; total: number }) {
   return (
     <div>
